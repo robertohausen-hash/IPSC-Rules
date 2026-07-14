@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RO Helper · Seção 10 (IPSC / CBTP)</title>
+<style>
+  :root{
+    --navy:#123a6b; --navy-deep:#0e2e54; --sky:#5fa3df; --sky-soft:#e7f0fb;
+    --yellow:#f4c20d; --yellow-deep:#d19f00; --white:#ffffff;
+    --ink:#1a2436; --ink-soft:#556074; --paper:#f3f7fc; --card:#ffffff;
+    --line:#d3e2f2; --line-2:#b7cbe4;
+    --dq:#bf2b2b; --dq-deep:#8f2020; --ep:#e07b1a; --ep-deep:#b45c10; --exc:#6b7280;
+    --shadow:0 10px 30px rgba(18,58,107,.20);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45; padding-bottom:calc(28px + env(safe-area-inset-bottom)); min-height:100vh}
+
+  header{position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%);
+    color:var(--white); padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+    box-shadow:0 6px 18px rgba(14,46,84,.28); overflow:hidden; border-bottom:3px solid var(--yellow)}
+  header .tgt{position:absolute; right:10px; top:30px; width:78px; opacity:.15; pointer-events:none}
+  .langbtn{position:absolute; z-index:6; top:calc(11px + env(safe-area-inset-top)); right:14px;
+    display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.15);
+    border:1.5px solid rgba(255,255,255,.55); color:#fff; border-radius:999px;
+    padding:5px 11px 5px 7px; font-size:12px; font-weight:800; letter-spacing:.07em; cursor:pointer}
+  .langbtn svg{border-radius:2px; display:block; box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+  .brand{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; padding-right:76px}
+  h1{font-size:20px; letter-spacing:.14em; text-transform:uppercase; font-weight:800; margin:0}
+  h1 b{color:var(--yellow)}
+  .eyebrow{font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--sky); font-weight:700}
+  .tag{margin:4px 76px 0 0; font-size:12.5px; color:#dbe8f8; opacity:.95}
+
+  .search{position:relative; margin-top:11px}
+  .search input{width:100%; border:0; border-radius:12px; padding:12px 40px; font-size:16px;
+    background:var(--white); color:var(--ink); outline:none; box-shadow:inset 0 0 0 2px transparent}
+  .search input:focus{box-shadow:inset 0 0 0 2.5px var(--yellow)}
+  .search .ic{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--navy); font-size:16px}
+  .search .clr{position:absolute; right:8px; top:50%; transform:translateY(-50%); border:0;
+    background:var(--sky-soft); color:var(--navy); width:26px; height:26px; border-radius:50%;
+    font-size:15px; cursor:pointer; display:none; line-height:1}
+  .search .clr.on{display:block}
+
+  .chips{display:flex; gap:7px; margin-top:11px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; border:1.5px solid rgba(255,255,255,.45); color:var(--white); background:transparent;
+    border-radius:999px; padding:7px 14px; font-size:13px; font-weight:800; letter-spacing:.03em; cursor:pointer; white-space:nowrap; transition:.15s}
+  .chip[aria-pressed="true"]{background:var(--yellow); color:var(--navy-deep); border-color:var(--yellow)}
+
+  main{padding:14px 14px 0; max-width:640px; margin:0 auto}
+  .count{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:700; margin:2px 2px 10px}
+  .grouphd{display:flex; align-items:center; gap:9px; margin:14px 2px 8px}
+  .grouphd:first-child{margin-top:0}
+  .grouphd .lab{font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#fff; padding:3px 10px; border-radius:7px}
+  .grouphd .lab.dq{background:var(--dq)} .grouphd .lab.ep{background:var(--ep)}
+  .grouphd .rule-hd{font-size:11px; color:var(--ink-soft); font-weight:600}
+  .grouphd .ln{flex:1; height:1px; background:var(--line)}
+  .grid{display:flex; flex-direction:column; gap:9px}
+
+  .item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card);
+    border:1px solid var(--line); border-left-width:5px; border-radius:13px; padding:12px 13px; cursor:pointer;
+    transition:transform .08s, box-shadow .15s; font:inherit; color:inherit}
+  .item:active{transform:scale(.985)}
+  .item:focus-visible{outline:3px solid var(--yellow); outline-offset:2px}
+  .item.dq{border-left-color:var(--dq)} .item.ep{border-left-color:var(--ep)} .item.exc{border-left-color:var(--exc)}
+  .item .tt{flex:1; min-width:0}
+  .item .kw{font-size:15.5px; font-weight:650; line-height:1.3}
+  .item .sub{font-size:11.5px; color:var(--ink-soft); margin-top:2px}
+  .badge{flex:0 0 auto; font-weight:800; font-size:12px; letter-spacing:.06em; border-radius:8px; padding:5px 9px; color:#fff}
+  .badge.dq{background:var(--dq)} .badge.ep{background:var(--ep)} .badge.exc{background:var(--exc)}
+  .chev{flex:0 0 auto; color:var(--sky); font-size:19px}
+
+  .empty{text-align:center; color:var(--ink-soft); padding:40px 20px; font-size:14.5px}
+  .empty b{display:block; font-size:16px; color:var(--ink); margin-bottom:4px}
+
+  .scrim{position:fixed; inset:0; background:rgba(14,46,84,.55); opacity:0; visibility:hidden; transition:.2s; z-index:40}
+  .scrim.on{opacity:1; visibility:visible}
+  .sheet{position:fixed; left:0; right:0; bottom:0; z-index:50; max-width:640px; margin:0 auto;
+    background:var(--paper); border-radius:20px 20px 0 0; box-shadow:var(--shadow);
+    transform:translateY(102%); transition:transform .26s cubic-bezier(.2,.8,.2,1);
+    max-height:88vh; overflow:auto; padding-bottom:calc(20px + env(safe-area-inset-bottom)); border-top:3px solid var(--yellow)}
+  .sheet.on{transform:translateY(0)}
+  .grab{width:42px; height:5px; border-radius:3px; background:var(--line-2); margin:10px auto 4px}
+  .sheet .body{padding:6px 20px 4px}
+
+  .verdict{display:flex; align-items:center; gap:14px; margin:8px 0 14px}
+  .stamp{flex:0 0 auto; width:92px; height:66px; border-radius:12px; color:#fff; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-weight:900; box-shadow:0 6px 16px rgba(18,58,107,.25);
+    transform:rotate(-4deg); border:2.5px solid rgba(255,255,255,.6)}
+  .stamp b{font-size:30px; letter-spacing:.04em; line-height:1}
+  .stamp span{font-size:9px; letter-spacing:.16em; text-transform:uppercase; margin-top:2px; opacity:.92}
+  .stamp.dq{background:linear-gradient(135deg,var(--dq),var(--dq-deep))}
+  .stamp.ep{background:linear-gradient(135deg,var(--ep),var(--ep-deep))}
+  .stamp.exc{background:linear-gradient(135deg,#8a919c,#5c626d)}
+  .vh{flex:1}
+  .vh .sub2{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:700}
+  .vh .title2{font-size:19px; font-weight:700; line-height:1.24; margin-top:2px}
+
+  .rules{display:flex; gap:7px; flex-wrap:wrap; margin:2px 0 14px}
+  .rule{background:var(--sky-soft); color:var(--navy); border:1px solid var(--line-2); font-weight:800; font-size:13px;
+    border-radius:8px; padding:6px 10px; letter-spacing:.02em}
+  .rule .lab{font-weight:700; font-size:10px; color:var(--sky); display:block; letter-spacing:.1em; text-transform:uppercase}
+
+  .row{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-top:1px solid var(--line)}
+  .row .k{flex:0 0 96px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); font-weight:700; padding-top:2px}
+  .row .v{flex:1; font-size:15px}
+  .pen{font-weight:800}
+  .pen.dq{color:var(--dq)} .pen.ep{color:var(--ep-deep)}
+
+  .cpill{display:inline-block; font-weight:800; font-size:13.5px; border-radius:999px; padding:5px 13px; color:#fff}
+  .cpill.tiro{background:var(--ep)} .cpill.ocor{background:var(--yellow-deep)} .cpill.alvo{background:var(--ep-deep)} .cpill.na{background:#8a8f99}
+  .desc{font-size:14.5px; color:var(--ink); line-height:1.5}
+  .close{display:block; width:100%; margin:16px 0 4px; border:0; background:var(--navy); color:#fff; font-size:15px; font-weight:700; letter-spacing:.04em; border-radius:12px; padding:13px; cursor:pointer}
+
+  .fab{position:fixed; z-index:30; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); background:var(--navy);
+    color:#fff; border:0; border-left:4px solid var(--yellow); border-radius:14px; padding:12px 15px; font-size:13.5px;
+    font-weight:800; letter-spacing:.03em; box-shadow:var(--shadow); cursor:pointer}
+  .note{background:var(--sky-soft); border:1px solid var(--line); border-left:4px solid var(--ep); border-radius:11px; padding:12px 13px; margin:11px 0; font-size:14px}
+  .note.dq{border-left-color:var(--dq)}
+  .note b{color:var(--ink)}
+  .leg{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 2px}
+  h3.sh{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:18px 0 6px; font-weight:800}
+  .foot{font-size:11px; color:var(--ink-soft); text-align:center; margin:16px 0 2px; line-height:1.5}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="langbtn" id="lang" aria-label="Switch language"></button>
+  <svg class="tgt" viewBox="0 0 200 264" aria-hidden="true"><title>IPSC Target</title>
+    <path d="M62,8 L138,8 L188,58 L188,206 L138,256 L62,256 L12,206 L12,58 Z" fill="none" stroke="#fff" stroke-width="3.4"/>
+    <path d="M78,40 L122,40 L158,72 L158,192 L122,224 L78,224 L42,192 L42,72 Z" fill="none" stroke="#fff" stroke-width="2.4"/>
+    <path d="M88,92 L112,92 L128,110 L128,154 L112,172 L88,172 L72,154 L72,110 Z" fill="none" stroke="#fff" stroke-width="2.4"/>
+  </svg>
+  <div class="brand"><h1>RO <b>Helper</b></h1><span class="eyebrow" id="eyebrow"></span></div>
+  <p class="tag" id="tag"></p>
+  <div class="search">
+    <span class="ic">⌕</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off" aria-label="search">
+    <button class="clr" id="clr" aria-label="clear">✕</button>
+  </div>
+  <div class="chips" id="chips" role="tablist"></div>
+</header>
+
+<main>
+  <div class="count" id="count"></div>
+  <div class="grid" id="list"></div>
+</main>
+
+<button class="fab" id="fab"></button>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="body" id="sheetBody"></div>
+</div>
+
+<script>
+// ---------- flags ----------
+const FLAG = {
+  br:'<svg viewBox="0 0 28 20" width="20" height="14" aria-hidden="true"><rect width="28" height="20" fill="#009c3b"/><polygon points="14,2.5 25,10 14,17.5 3,10" fill="#ffdf00"/><circle cx="14" cy="10" r="4" fill="#002776"/></svg>',
+  us:'<svg viewBox="0 0 28 20" width="20" height="14" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#b22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="11.2" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.2" cy="2" r=".7"/><circle cx="5.6" cy="2" r=".7"/><circle cx="9" cy="2" r=".7"/><circle cx="3.9" cy="4" r=".7"/><circle cx="7.3" cy="4" r=".7"/><circle cx="2.2" cy="6" r=".7"/><circle cx="5.6" cy="6" r=".7"/><circle cx="9" cy="6" r=".7"/><circle cx="3.9" cy="8" r=".7"/><circle cx="7.3" cy="8" r=".7"/></g></svg>'
+};
+
+// ---------- UI strings ----------
+const T = {
+  pt:{ htmllang:"pt-BR", eyebrow:"Seção 10 · IPSC 2026 · CBTP",
+    tag:"Auxiliador de RO — toque numa palavra-chave e veja a regra e a penalidade.",
+    ph:"Buscar: cair, sweeping, dedo, falta, 3 m…",
+    chips:{all:"Tudo", DQ:"DQ", EP:"EP"},
+    hdDQ:"Desqualificação · 10.4–10.7", hdEP:"Erro de Procedimento · 10.2",
+    labDQ:"DQ", labEP:"EP",
+    res1:"resultado", resN:"resultados",
+    emptyT:"Nada encontrado", emptyH:"Tente outra palavra: cair, dedo, sweeping, falta, engajar, recarga…",
+    penDQ:"Desqualificação da competição", penEP:"Erro de Procedimento (desconto de pontos)", penEXC:"Não é infração — não há penalidade",
+    subDQ:"Desqualificação", subEP:"Erro de proc.", subEXC:"Sem DQ",
+    stEP:"EP", kPen:"Penalidade", kCount:"Contagem", kDetail:"Detalhe", rule:"Regra", close:"Fechar",
+    cnt:{tiro:"1 EP por TIRO", ocor:"1 EP por OCORRÊNCIA", alvo:"1 EP por ALVO (+ misses)", peca:"1 EP por PEÇA caída"},
+    legs:["por ocorrência","por tiro","por alvo"],
+    fab:"Contagem & regra de ouro",
+    iTitle:"Como contar o EP", iSub:"Regra 10.2", iStamp:"Contagem",
+    iP:"<b>Padrão = 1 EP por OCORRÊNCIA.</b> Passa a <b>1 EP por TIRO</b> quando o competidor ganha <b>vantagem significativa</b> (10.2.1.1 e 10.2.2), na falha de recarga obrigatória (10.2.4) e ao disparar com a outra mão em pista de mão única (10.2.8). A falha em engajar é <b>por alvo</b> (10.2.7).",
+    iTeto:"<b>Teto — Regra 10.2.3:</b> quando é “por tiro”, o total <b>não ultrapassa o nº máximo de impactos pontuáveis disponíveis</b>. Ex.: 4 poppers visíveis → no máximo <b>4 EP</b>, mesmo disparando 6 tiros.",
+    iGold:"<b>Regra de ouro:</b> <b>DQ</b> encerra a participação na competição (segurança / AD / conduta). <b>EP</b> desconta pontos, mas o competidor segue na prova.",
+    iCatHd:"Categorias de DQ",
+    iCatP:"Disparo Acidental (10.4) · Manuseio Inseguro (10.5) · Antiesportivo (10.6) · Substâncias proibidas (10.7).",
+    foot:"Fonte: Regras de Competição Combinadas IPSC 5 Disciplinas+, Edição Janeiro 2026 (Brasil) — Seção 10.<br>Material de estudo NROI/BR. Consulta rápida; em caso de dúvida, prevalece o texto oficial da regra.",
+    langCode:"EN", langFlag:FLAG.us, langAria:"Switch to English"
+  },
+  en:{ htmllang:"en", eyebrow:"Section 10 · IPSC 2026 · CBTP",
+    tag:"RO Helper — tap a keyword to see the rule and the penalty.",
+    ph:"Search: drop, sweeping, finger, fault, 3 m…",
+    chips:{all:"All", DQ:"DQ", EP:"PE"},
+    hdDQ:"Disqualification · 10.4–10.7", hdEP:"Procedural Penalty · 10.2",
+    labDQ:"DQ", labEP:"PE",
+    res1:"result", resN:"results",
+    emptyT:"Nothing found", emptyH:"Try another word: drop, finger, sweeping, fault, engage, reload…",
+    penDQ:"Match Disqualification", penEP:"Procedural Penalty (points deduction)", penEXC:"Not an infraction — no penalty",
+    subDQ:"Disqualification", subEP:"Procedural", subEXC:"No DQ",
+    stEP:"PE", kPen:"Penalty", kCount:"Count", kDetail:"Detail", rule:"Rule", close:"Close",
+    cnt:{tiro:"1 PE per SHOT", ocor:"1 PE per OCCURRENCE", alvo:"1 PE per TARGET (+ misses)", peca:"1 PE per PIECE that falls"},
+    legs:["per occurrence","per shot","per target"],
+    fab:"Counting & golden rule",
+    iTitle:"How to count the PE", iSub:"Rule 10.2", iStamp:"Count",
+    iP:"<b>Default = 1 PE per OCCURRENCE.</b> It becomes <b>1 PE per SHOT</b> when the competitor gains a <b>significant advantage</b> (10.2.1.1 and 10.2.2), on a failed mandatory reload (10.2.4), and when firing with the other hand on a single-hand stage (10.2.8). Failure to engage is <b>per target</b> (10.2.7).",
+    iTeto:"<b>Cap — Rule 10.2.3:</b> when it is “per shot”, the total <b>cannot exceed the maximum number of available scoring hits</b>. E.g.: 4 poppers visible → at most <b>4 PE</b>, even firing 6 shots.",
+    iGold:"<b>Golden rule:</b> <b>DQ</b> ends participation in the match (safety / AD / conduct). <b>PE</b> deducts points, but the competitor stays in the match.",
+    iCatHd:"DQ categories",
+    iCatP:"Accidental Discharge (10.4) · Unsafe Gun Handling (10.5) · Unsportsmanlike (10.6) · Prohibited Substances (10.7).",
+    foot:"Source: IPSC Combined 5 Disciplines Competition Rules+, January 2026 Edition — Section 10.<br>NROI/BR study aid. Quick reference; if in doubt, the official rule text prevails.",
+    langCode:"PT", langFlag:FLAG.br, langAria:"Mudar para português"
+  }
+};
+
+const SUB = {
+  AD:{pt:"Disparo Acidental · 10.4", en:"Accidental Discharge · 10.4"},
+  EXC:{pt:"Exceção · 10.4", en:"Exception · 10.4"},
+  UNSAFE:{pt:"Manuseio Inseguro · 10.5", en:"Unsafe Gun Handling · 10.5"},
+  UNSPORT:{pt:"Antiesportivo · 10.6", en:"Unsportsmanlike · 10.6"},
+  SUBST:{pt:"Substâncias · 10.7", en:"Prohibited Substances · 10.7"},
+  PROC:{pt:"Procedimento · 10.2", en:"Procedural · 10.2"}
+};
+const catOf = g => g==="PROC" ? "EP" : g==="EXC" ? "EXC" : "DQ";
+
+// ---------- DATA (bilíngue) ----------
+const DATA = [
+  {grp:"AD", rules:["10.4.2"],
+   pt:{kw:"Tiro no chão a menos de 3 m do competidor", desc:"Projétil que atinge o solo a menos de 3 m do competidor, salvo quando disparado num alvo de papel a menos dessa distância. É Disparo Acidental.", keys:["chao","solo","3 metros","disparo acidental","ad"]},
+   en:{kw:"Shot hitting the ground within 3 m", desc:"A shot striking the ground within 3 m of the competitor, except when fired at a paper target closer than that. It is an Accidental Discharge.", keys:["ground","3 m","accidental discharge","ad"]}},
+  {grp:"AD", rules:["10.4.3"],
+   pt:{kw:"Tiro durante carga / recarga / descarga", desc:"Disparo que ocorre enquanto o competidor carrega, recarrega ou descarrega a arma. Inclui qualquer disparo antes do início da pista.", keys:["carregar","recarregar","descarregar","carga","ad"]},
+   en:{kw:"Shot while loading / reloading / unloading", desc:"A shot that occurs while the competitor is loading, reloading or unloading. Includes any shot before the start of the course.", keys:["loading","reloading","unloading","ad"]}},
+  {grp:"AD", rules:["10.4.4"],
+   pt:{kw:"Tiro durante ação corretiva de pane", desc:"Disparo que ocorre durante a ação corretiva de mau funcionamento (pane) da arma.", keys:["pane","corrigir","travou","ad"]},
+   en:{kw:"Shot while clearing a malfunction", desc:"A shot that occurs during corrective action for a firearm malfunction.", keys:["malfunction","clearing","jam","ad"]}},
+  {grp:"AD", rules:["10.4.5"],
+   pt:{kw:"Tiro ao transferir a arma de mão", desc:"Disparo que ocorre durante a transferência da arma de uma mão para a outra.", keys:["transferir","troca de mao","passar arma","ad"]},
+   en:{kw:"Shot while transferring the firearm hand to hand", desc:"A shot that occurs while transferring the firearm from one hand to the other.", keys:["transfer","hand to hand","ad"]}},
+  {grp:"AD", rules:["10.4.6"],
+   pt:{kw:"Tiro em movimento", desc:"Disparo durante o deslocamento, exceto enquanto atira efetivamente nos alvos.", keys:["movimento","deslocamento","correndo","ad"]},
+   en:{kw:"Shot while moving", desc:"A shot during movement, except while actually shooting at targets.", keys:["moving","movement","running","ad"]}},
+  {grp:"AD", rules:["10.4.7"],
+   pt:{kw:"Tiro em alvo metálico a menos de 7 m", desc:"Disparo efetuado num alvo metálico a menos de 7 m, medidos da frente do alvo até o pé mais próximo do competidor.", keys:["metal","popper","7 metros","ad"]},
+   en:{kw:"Shot at a metal target within 7 m", desc:"A shot fired at a metal target closer than 7 m, measured from the face of the target to the competitor's nearest foot.", keys:["metal","popper","7 m","ad"]}},
+
+  {grp:"EXC", rules:["10.4.8"],
+   pt:{kw:"Tiro por quebra de componente da arma", desc:"Se puder ser determinado que o disparo decorreu da quebra de um componente da arma, NÃO é considerado Disparo Acidental — portanto, não há desqualificação.", keys:["quebra","componente","peca quebrou","excecao"]},
+   en:{kw:"Shot due to a broken firearm component", desc:"If it can be determined the shot resulted from a broken firearm component, it is NOT an Accidental Discharge — so there is no disqualification.", keys:["broken","component","part failure","exception"]}},
+
+  {grp:"UNSAFE", rules:["10.5.1"],
+   pt:{kw:"Manusear a arma fora da Área de Segurança / sem comando do RO", desc:"Manusear a arma em qualquer local que não seja a Área de Segurança designada ou sem estar sob supervisão e resposta a um comando direto do RO.", keys:["manusear","area de seguranca","sem comando","tocar arma"]},
+   en:{kw:"Handling the firearm outside the Safety Area / without an RO command", desc:"Handling the firearm anywhere other than the designated Safety Area, or without being under supervision and in response to a direct RO command.", keys:["handling","safety area","no command"]}},
+  {grp:"UNSAFE", rules:["10.5.2","10.5.7"],
+   pt:{kw:"Quebrar o ângulo de 180° / apontar uprange", desc:"Permitir que a boca do cano aponte para trás do estande (uprange) ou ultrapasse o plano seguro de 180°.", keys:["180","uprange","angulo","para tras"]},
+   en:{kw:"Breaking the 180° / pointing uprange", desc:"Allowing the muzzle to point behind the firing line (uprange) or past the safe 180° plane.", keys:["180","uprange","muzzle"]}},
+  {grp:"UNSAFE", rules:["10.5.3"],
+   pt:{kw:"Deixar a arma cair na pista (carregada ou não)", desc:"Deixar cair ou provocar a queda da arma a qualquer momento durante a pista, esteja ela carregada ou descarregada.", keys:["cair","caiu","queda","derrubar","dropar","arma no chao"]},
+   en:{kw:"Dropping the firearm during the course (loaded or not)", desc:"Dropping or causing the firearm to fall at any time during the course, whether loaded or unloaded.", keys:["drop","dropped","fall","gun on ground"]}},
+  {grp:"UNSAFE", rules:["10.5.4"],
+   pt:{kw:"Sacar / coldrear dentro de um túnel", desc:"Sacar ou coldrear a arma dentro do confinamento de um túnel.", keys:["tunel","sacar","coldrear"]},
+   en:{kw:"Drawing / holstering inside a tunnel", desc:"Drawing or holstering the firearm within the confines of a tunnel.", keys:["tunnel","draw","holster"]}},
+  {grp:"UNSAFE", rules:["10.5.5"],
+   pt:{kw:"Apontar o cano para si mesmo (sweeping)", desc:"Permitir que a boca do cano aponte para qualquer parte do próprio corpo (sweeping). Exceção estrita: ao sacar/recoldrear com o dedo fora do gatilho.", keys:["sweeping","varrer","cano no corpo","proprio corpo","apontar para si"]},
+   en:{kw:"Pointing the muzzle at oneself (sweeping)", desc:"Allowing the muzzle to point at any part of the competitor's own body (sweeping). Strict exception: while drawing/re-holstering with the finger off the trigger.", keys:["sweeping","own body","muzzle","self"]}},
+  {grp:"UNSAFE", rules:["10.5.6"],
+   pt:{kw:"Apontar o cano para outra pessoa", desc:"Permitir que o cano aponte para qualquer parte do corpo de outra pessoa (ex.: um Oficial de Prova).", keys:["outra pessoa","ro","apontar para alguem"]},
+   en:{kw:"Pointing the muzzle at another person", desc:"Allowing the muzzle to point at any part of another person's body (e.g. a Match Official).", keys:["another person","sweep official","muzzle"]}},
+  {grp:"UNSAFE", rules:["10.5.8"],
+   pt:{kw:"Portar / usar mais de uma arma na pista", desc:"Portar ou usar mais de uma arma durante uma mesma pista de tiro.", keys:["duas armas","mais de uma arma"]},
+   en:{kw:"Carrying / using more than one firearm on the course", desc:"Carrying or using more than one firearm during the same course of fire.", keys:["two guns","more than one firearm"]}},
+  {grp:"UNSAFE", rules:["10.5.9"],
+   pt:{kw:"Dedo no gatilho ao corrigir uma pane", desc:"Deixar de manter o dedo fora do guarda-mato ao corrigir uma pane em que a arma está claramente fora da visada dos alvos.", keys:["dedo","gatilho","pane","guarda-mato"]},
+   en:{kw:"Finger in the trigger guard while clearing a malfunction", desc:"Failing to keep the finger outside the trigger guard while clearing a malfunction with the firearm clearly pointed away from the targets.", keys:["finger","trigger","malfunction"]}},
+  {grp:"UNSAFE", rules:["10.5.10"],
+   pt:{kw:"Dedo no gatilho na carga / recarga / descarga", desc:"Deixar de manter o dedo fora do guarda-mato durante a carga, recarga ou descarga da arma.", keys:["dedo","gatilho","recarga","descarga"]},
+   en:{kw:"Finger in the trigger guard during loading / reloading / unloading", desc:"Failing to keep the finger outside the trigger guard during loading, reloading or unloading.", keys:["finger","trigger","reload","unload"]}},
+  {grp:"UNSAFE", rules:["10.5.11"],
+   pt:{kw:"Dedo no gatilho em movimento", desc:"Deixar de manter o dedo fora do guarda-mato enquanto se desloca, conforme a Regra 8.5.1.", keys:["dedo","gatilho","movimento","deslocar"]},
+   en:{kw:"Finger in the trigger guard while moving", desc:"Failing to keep the finger outside the trigger guard while moving, per Rule 8.5.1.", keys:["finger","trigger","moving"]}},
+  {grp:"UNSAFE", rules:["10.5.13"],
+   pt:{kw:"Munição viva ou inerte na Área de Segurança", desc:"Manusear munição viva ou falsa/inerte (dummy) na Área de Segurança, em desacordo com a Regra 2.4.4.", keys:["municao","area de seguranca","dummy","inerte","viva"]},
+   en:{kw:"Live or dummy ammo in the Safety Area", desc:"Handling live or dummy ammunition in the Safety Area, contrary to Rule 2.4.4.", keys:["ammo","safety area","dummy","live"]}},
+  {grp:"UNSAFE", rules:["10.5.15"],
+   pt:{kw:"Recuperar a própria arma caída", desc:"O competidor recuperar uma arma caída. A arma caída deve ser sempre recuperada pelo Range Officer.", keys:["recuperar","arma caida","pegar arma"]},
+   en:{kw:"Retrieving one's own dropped firearm", desc:"The competitor retrieving a dropped firearm. A dropped firearm must always be retrieved by the Range Officer.", keys:["retrieve","dropped gun","pick up"]}},
+  {grp:"UNSAFE", rules:["10.5.16"],
+   pt:{kw:"Munição / arma proibida ou insegura", desc:"Usar munição proibida e/ou insegura (Regras 5.5.4 e 5.5.5) e/ou usar armas proibidas.", keys:["proibida","insegura","municao","arma"]},
+   en:{kw:"Prohibited or unsafe ammo / firearm", desc:"Using prohibited and/or unsafe ammunition (Rules 5.5.4 and 5.5.5) and/or using prohibited firearms.", keys:["prohibited","unsafe","ammo","firearm"]}},
+
+  {grp:"UNSPORT", rules:["10.6.1"],
+   pt:{kw:"Conduta não esportiva", desc:"Competidores serão desqualificados por comportamento que o Range Officer julgar não esportivo.", keys:["antiesportivo","conduta","comportamento"]},
+   en:{kw:"Unsportsmanlike conduct", desc:"Competitors will be disqualified for conduct the Range Officer deems unsportsmanlike.", keys:["unsportsmanlike","conduct","behavior"]}},
+  {grp:"UNSPORT", rules:["10.6.2"],
+   pt:{kw:"Retirar proteção de olhos/ouvidos p/ vantagem", desc:"Retirar intencionalmente (ou provocar a perda de) a proteção de olhos ou ouvidos para obter vantagem competitiva.", keys:["protecao","oculos","ouvido","abafador","vantagem"]},
+   en:{kw:"Removing eye/ear protection for advantage", desc:"Intentionally removing (or causing the loss of) eye or ear protection to gain a competitive advantage.", keys:["eye protection","ear protection","advantage"]}},
+
+  {grp:"SUBST", rules:["10.7"],
+   pt:{kw:"Álcool / drogas (substâncias proibidas)", desc:"Estar sob efeito de álcool ou drogas / substâncias proibidas.", keys:["alcool","droga","substancia","bebida"]},
+   en:{kw:"Alcohol / drugs (prohibited substances)", desc:"Being under the influence of alcohol or drugs / prohibited substances.", keys:["alcohol","drugs","substance"]}},
+
+  {grp:"PROC", rules:["10.2.1"], count:"ocor",
+   pt:{kw:"Pisar/tocar além da linha de falta e disparar", desc:"Disparar com qualquer parte do corpo tocando o solo/objeto além da linha de falta, SEM vantagem significativa. Sem disparo em falta = sem penalidade (exceto 2.2.1.5).", keys:["linha de falta","pisar","falta"]},
+   en:{kw:"Faulting the line and firing", desc:"Firing with any part of the body touching the ground/an object beyond the fault line, WITHOUT significant advantage. No shot while faulting = no penalty (except 2.2.1.5).", keys:["fault line","faulting","step over"]}},
+  {grp:"PROC", rules:["10.2.1.1"], count:"tiro",
+   pt:{kw:"Falta na linha COM vantagem significativa", desc:"Se ganhou vantagem significativa em algum alvo enquanto cometia a falta: 1 EP por tiro disparado nesse(s) alvo(s), limitado pelo teto da 10.2.3.", keys:["linha de falta","vantagem","por tiro","significativa"]},
+   en:{kw:"Faulting WITH significant advantage", desc:"If a significant advantage was gained on a target while faulting: 1 PE per shot fired at that target, capped by Rule 10.2.3.", keys:["fault line","advantage","per shot"]}},
+  {grp:"PROC", rules:["10.2.2"], count:"ocor",
+   pt:{kw:"Descumprir o procedimento do briefing", desc:"Deixar de obedecer ao procedimento do briefing (local, posição ou postura exigidos), SEM vantagem significativa.", keys:["briefing","procedimento","posicao","postura","local"]},
+   en:{kw:"Failing to follow the stage procedure", desc:"Failing to comply with the stage briefing procedure (required location, position or stance), WITHOUT significant advantage.", keys:["briefing","procedure","position","stance"]}},
+  {grp:"PROC", rules:["10.2.2"], count:"tiro",
+   pt:{kw:"Descumprir o procedimento COM vantagem", desc:"Se o descumprimento do procedimento proporcionou vantagem expressiva: 1 EP por disparo efetuado, no lugar de penalidade única.", keys:["briefing","procedimento","vantagem","por tiro"]},
+   en:{kw:"Failing the procedure WITH advantage", desc:"If failing the procedure gave a significant advantage: 1 PE per shot fired, instead of a single penalty.", keys:["procedure","advantage","per shot"]}},
+  {grp:"PROC", rules:["10.2.5"], count:"peca",
+   pt:{kw:"Túnel de Cooper: cobertura deslocada", desc:"Deslocar peças do material de cobertura no Túnel de Cooper: 1 EP por peça que cair. Não penaliza queda por esbarrão, gases do cano ou recuo.", keys:["tunel de cooper","cobertura","peca","overhead"]},
+   en:{kw:"Cooper Tunnel: displaced overhead cover", desc:"Displacing overhead cover material in a Cooper Tunnel: 1 PE per piece that falls. No penalty if it falls from bumping the uprights, muzzle gases or recoil.", keys:["cooper tunnel","overhead","cover","piece"]}},
+  {grp:"PROC", rules:["10.2.6"], count:"ocor",
+   pt:{kw:"Creeping após o comando \"Standby\"", desc:"Antecipar-se (mover as mãos para a arma/carregador/munição) ou mover-se para posição mais vantajosa após o \"Standby\" e antes do Sinal de Início. Na 1ª vez, se o RO parar a tempo: advertência + reinício.", keys:["creeping","standby","antecipar","mover as maos"]},
+   en:{kw:"Creeping after the \"Standby\" command", desc:"Creeping (moving hands toward the firearm/magazine/ammo) or moving to a more advantageous position after \"Standby\" and before the Start Signal. First time, if the RO stops in time: warning + restart.", keys:["creeping","standby","move hands"]}},
+  {grp:"PROC", rules:["10.2.4"], count:"tiro",
+   pt:{kw:"Falha em recarga obrigatória", desc:"Deixar de cumprir uma recarga obrigatória: 1 EP por disparo efetuado após o ponto em que a recarga deveria ocorrer, até efetuá-la.", keys:["recarga obrigatoria","mandatory reload","recarregar"]},
+   en:{kw:"Failing a mandatory reload", desc:"Failing to perform a mandatory reload: 1 PE per shot fired after the point where the reload was required, until it is performed.", keys:["mandatory reload","reload"]}},
+  {grp:"PROC", rules:["10.2.7"], count:"alvo",
+   pt:{kw:"Falha em engajar um alvo", desc:"Não engajar um alvo pontuável com ao menos 1 disparo: 1 EP por alvo, mais os misses cabíveis (exceto onde se aplica a 9.9.2).", keys:["falha em engajar","nao atirou","fte","engajar"]},
+   en:{kw:"Failing to engage a target", desc:"Failing to engage a scoring target with at least 1 shot: 1 PE per target, plus applicable misses (except where 9.9.2 applies).", keys:["failure to engage","fte","no shot"]}},
+  {grp:"PROC", rules:["10.2.8"], count:"ocor",
+   pt:{kw:"[H] Outra mão em pista de mão única", desc:"Tocar/levantar a arma com a outra mão em pista de mão forte/fraca: 1 EP por ocorrência. Vira 1 EP POR TIRO se usar a outra mão/braço para efetivamente disparar. Exceções: destravar segurança, recarregar ou corrigir pane.", keys:["mao forte","mao fraca","strong hand","weak hand","uma mao"]},
+   en:{kw:"[H] Other hand on a single-hand stage", desc:"Touching/scooping the firearm with the other hand on a strong/weak-hand stage: 1 PE per occurrence. Becomes 1 PE PER SHOT if the other hand/arm is used to actually fire. Exceptions: releasing the safety, reloading or clearing a malfunction.", keys:["strong hand","weak hand","single hand"]}}
+];
+
+// ---------- state ----------
+let lang = "pt", active = "all", query = "", open = null; // open = {idx} | {info:true} | null
+const L = () => T[lang];
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const sortKey = s => norm(s).replace(/^\[[^\]]*\]\s*/,"").replace(/[^a-z0-9 ]/g,"").trim();
+const RANK = {DQ:0, EXC:0, EP:1};
+DATA.forEach(d=> d.cat = catOf(d.grp));
+
+const $ = id => document.getElementById(id);
+const listEl=$("list"), countEl=$("count"), chipsEl=$("chips");
+
+// build chips (rebuilt on lang change)
+function buildChips(){
+  chipsEl.innerHTML="";
+  ["all","DQ","EP"].forEach(id=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.textContent=L().chips[id]; b.setAttribute("role","tab");
+    b.setAttribute("aria-pressed", id===active?"true":"false");
+    b.onclick=()=>{active=id; [...chipsEl.children].forEach(c=>c.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true"); render();};
+    chipsEl.appendChild(b);
+  });
+}
+
+function sortAll(){
+  DATA.sort((a,b)=> (RANK[a.cat]-RANK[b.cat]) || sortKey(a[lang].kw).localeCompare(sortKey(b[lang].kw), lang==="pt"?"pt":"en"));
+}
+function match(it){
+  if(active==="DQ" && !(it.cat==="DQ"||it.cat==="EXC")) return false;
+  if(active==="EP" && it.cat!=="EP") return false;
+  if(!query) return true;
+  const bag = [it.pt.kw,it.en.kw,SUB[it.grp].pt,SUB[it.grp].en,it.rules.join(" "),
+    (it.pt.keys||[]).join(" "),(it.en.keys||[]).join(" "),it.pt.desc,it.en.desc].join(" ");
+  const hay = norm(bag);
+  return query.split(/\s+/).every(t=>hay.includes(t));
+}
+const groupOf = it => it.cat==="EP" ? "EP" : "DQ";
+const labFor = c => c==="EP" ? L().stEP : "DQ"; // badge text
+
+function render(){
+  const items = DATA.filter(match);
+  countEl.textContent = items.length+" "+(items.length===1?L().res1:L().resN);
+  listEl.innerHTML="";
+  if(!items.length){
+    listEl.innerHTML=`<div class="empty"><b>${L().emptyT}</b>${L().emptyH}</div>`; return;
+  }
+  let lastG=null;
+  items.forEach(it=>{
+    const g=groupOf(it);
+    if(g!==lastG){ lastG=g;
+      const hd=document.createElement("div"); hd.className="grouphd";
+      const lab = g==="DQ"?L().labDQ:L().labEP;
+      const rh  = g==="DQ"?L().hdDQ:L().hdEP;
+      hd.innerHTML=`<span class="lab ${g.toLowerCase()}">${lab}</span><span class="rule-hd">${rh}</span><span class="ln"></span>`;
+      listEl.appendChild(hd);
+    }
+    const idx=DATA.indexOf(it);
+    const b=document.createElement("button");
+    b.className="item "+it.cat.toLowerCase();
+    const badge = it.cat==="EXC" ? L().subEXC : labFor(it.cat);
+    b.innerHTML=`<div class="tt"><div class="kw">${it[lang].kw}</div><div class="sub">${SUB[it.grp][lang]}</div></div>
+      <span class="badge ${it.cat.toLowerCase()}">${badge}</span><span class="chev">›</span>`;
+    b.onclick=()=>openSheet(idx);
+    listEl.appendChild(b);
+  });
+}
+
+// ---------- sheet ----------
+const scrim=$("scrim"), sheet=$("sheet"), sBody=$("sheetBody");
+function openSheet(idx){
+  open={idx};
+  const it=DATA[idx], t=L(), isEP=it.cat==="EP", isEXC=it.cat==="EXC";
+  const stampTxt = isEXC?"—":(it.cat==="EP"?t.stEP:"DQ");
+  const stampSub = it.cat==="DQ"?t.subDQ:(isEP?t.subEP:t.subEXC);
+  const penLine  = it.cat==="DQ"?t.penDQ:(isEP?t.penEP:t.penEXC);
+  let countBlock="";
+  if(isEP){ countBlock=`<div class="row"><div class="k">${t.kCount}</div><div class="v"><span class="cpill ${it.count==='peca'?'ocor':it.count}">${t.cnt[it.count]}</span></div></div>`; }
+  const rulesHtml = it.rules.map(r=>`<span class="rule"><span class="lab">${t.rule}</span>${r}</span>`).join("");
+  sBody.innerHTML=`
+    <div class="verdict">
+      <div class="stamp ${it.cat.toLowerCase()}"><b>${stampTxt}</b><span>${stampSub}</span></div>
+      <div class="vh"><div class="sub2">${SUB[it.grp][lang]}</div><div class="title2">${it[lang].kw}</div></div>
+    </div>
+    <div class="rules">${rulesHtml}</div>
+    <div class="row"><div class="k">${t.kPen}</div><div class="v pen ${it.cat==='DQ'?'dq':(isEP?'ep':'')}">${penLine}</div></div>
+    ${countBlock}
+    <div class="row"><div class="k">${t.kDetail}</div><div class="v desc">${it[lang].desc}</div></div>
+    <button class="close" id="closeBtn">${t.close}</button>`;
+  $("closeBtn").onclick=closeSheet;
+  scrim.classList.add("on"); sheet.classList.add("on"); sheet.scrollTop=0;
+}
+function openInfo(){
+  open={info:true}; const t=L();
+  sBody.innerHTML=`
+    <div class="verdict"><div class="stamp ep"><b>${t.stEP}</b><span>${t.iStamp}</span></div>
+      <div class="vh"><div class="sub2">${t.iSub}</div><div class="title2">${t.iTitle}</div></div></div>
+    <div class="leg"><span class="cpill ocor">${t.legs[0]}</span><span class="cpill tiro">${t.legs[1]}</span><span class="cpill alvo">${t.legs[2]}</span></div>
+    <p class="desc" style="margin-top:8px">${t.iP}</p>
+    <div class="note">${t.iTeto}</div>
+    <div class="note dq">${t.iGold}</div>
+    <h3 class="sh">${t.iCatHd}</h3>
+    <p class="desc">${t.iCatP}</p>
+    <p class="foot">${t.foot}</p>
+    <button class="close" id="closeBtn2">${t.close}</button>`;
+  $("closeBtn2").onclick=closeSheet;
+  scrim.classList.add("on"); sheet.classList.add("on"); sheet.scrollTop=0;
+}
+function closeSheet(){ open=null; scrim.classList.remove("on"); sheet.classList.remove("on"); }
+scrim.onclick=closeSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+$("fab").onclick=openInfo;
+
+// ---------- language ----------
+function applyLang(){
+  const t=L();
+  document.documentElement.lang=t.htmllang;
+  $("eyebrow").textContent=t.eyebrow;
+  $("tag").textContent=t.tag;
+  $("q").setAttribute("placeholder", t.ph);
+  $("q").setAttribute("aria-label", t.ph);
+  $("fab").textContent=t.fab;
+  const lb=$("lang"); lb.innerHTML=`${t.langFlag}<span>${t.langCode}</span>`; lb.setAttribute("aria-label", t.langAria);
+  buildChips(); sortAll(); render();
+  if(open && open.idx!=null) openSheet(open.idx);
+  else if(open && open.info) openInfo();
+}
+$("lang").onclick=()=>{ lang = (lang==="pt"?"en":"pt"); applyLang(); };
+
+// ---------- search ----------
+const q=$("q"), clr=$("clr");
+q.oninput=()=>{query=norm(q.value.trim()); clr.classList.toggle("on", !!q.value); render();};
+clr.onclick=()=>{q.value=""; query=""; clr.classList.remove("on"); render(); q.focus();};
+
+applyLang();
+</script>
+</body>
+</html>
